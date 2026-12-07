@@ -10,7 +10,7 @@ extends XRToolsMovementProvider
 ## Movement provider order
 @export var order: int = 1
 
-## Our directional input
+## Action that toggles mouse capture
 @export var escape_action: String = "ui_cancel"
 
 ## Last mouse capture status and should it be auto captured
@@ -26,7 +26,7 @@ func is_xr_class(xr_name: String) -> bool:
 	return xr_name == "XRToolsDesktopMouseCapture" or super(xr_name)
 
 
-## Perform jump movement
+## Toggle mouse capture when the escape action is pressed
 func physics_movement(
 		_delta: float,
 		player_body: XRToolsPlayerBody,
@@ -41,7 +41,7 @@ func physics_movement(
 	if not player_body.enabled or xr_active:
 		return
 
-	if Input.is_action_just_pressed("ui_cancel"):
+	if Input.is_action_just_pressed(escape_action):
 		capture = not capture
 
 	if not xr_start_node.is_xr_active() and capture:
