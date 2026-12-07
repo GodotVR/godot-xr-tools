@@ -8,6 +8,7 @@
 - Added gizmos to help align interactable joints
 - Add check/setting for foveated rendering
 - Fix issues with applying world_scale
+- Fix desktop mouse capture ignoring its `escape_action` setting
 
 # 4.5.0
 - Minimum Godot version changed to 4.4
