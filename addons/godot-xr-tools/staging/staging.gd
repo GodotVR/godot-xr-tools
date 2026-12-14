@@ -246,7 +246,12 @@ func load_scene(p_scene_path: String, user_data = null) -> void:
 
 	# We create a small delay here to give tracking some time to update our nodes...
 	await get_tree().create_timer(0.1).timeout
-	current_scene.scene_loaded(user_data)
+	var loaded_scene := current_scene
+	await loaded_scene.scene_loaded(user_data)
+	# A different scene may have loaded while this one was preparing.
+	if not is_instance_valid(loaded_scene) or current_scene != loaded_scene:
+		return
+
 	scene_loaded.emit(current_scene, user_data)
 
 	# Fade to visible

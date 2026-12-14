@@ -1,4 +1,5 @@
 # 4.6.0
+- Wait for asynchronous scene_loaded overrides before fading in a scene
 - Fix dependency on staging system
 - Fix return value issues when XR Tools is used in Godot 4.7
 - Various style change and related cleanup changes to ensure more up to date GDScript syntax is used.
