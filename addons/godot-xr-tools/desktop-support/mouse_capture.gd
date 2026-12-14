@@ -31,7 +31,7 @@ func physics_movement(
 		_delta: float,
 		player_body: XRToolsPlayerBody,
 		_disabled: bool,
-) -> void:
+) -> bool:
 	# Skip if the player body isn't active
 	var xr_active: bool = (
 			xr_start_node.is_xr_active()
@@ -39,7 +39,7 @@ func physics_movement(
 	)
 
 	if not player_body.enabled or xr_active:
-		return
+		return false
 
 	if Input.is_action_just_pressed(escape_action):
 		capture = not capture
@@ -51,4 +51,4 @@ func physics_movement(
 		# If XR is active and the mouse should not be captured
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	return
+	return false
