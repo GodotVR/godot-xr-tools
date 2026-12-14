@@ -143,7 +143,16 @@ func scene_exiting(user_data = null) -> void:
 ## Advanced scene-transition functionality can be implemented by overriding this
 ## method and calling the super() with any desired spawn transform. This could
 ## come from a field of an advanced user_data class-object, or from a game-state
-## singleton.
+## singleton.[br][br]
+##
+## Staging waits for this method to finish before fading in the scene. An
+## override can await a signal while preparing resources. Make sure it also
+## returns on failure so the player isn't left looking at a black screen.
+## [codeblock]
+## func scene_loaded(user_data: Variant = null) -> void:
+##     super.scene_loaded(user_data)
+##     await get_tree().process_frame
+## [/codeblock]
 func scene_loaded(user_data: Variant = null) -> void:
 	# Make sure our camera becomes the current camera
 	_camera.current = true
