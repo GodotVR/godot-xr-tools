@@ -559,8 +559,19 @@ func _update_render() -> void:
 
 			# Apply the scene proxy configuration on the first load
 			for key in scene_properties_keys:
-				if scene_proxy_configuration.has(key):
-					scene_node.set(key, scene_proxy_configuration[key])
+				if not scene_proxy_configuration.has(key):
+					continue
+
+				var value: Variant = scene_proxy_configuration[key]
+				# The parent resolves exported Node paths before the viewport
+				# creates its children. Keep the scene's own child reference
+				# when the saved path came back as a null Object.
+				if typeof(value) == TYPE_OBJECT and not is_instance_valid(value):
+					var target: Variant = scene_node.get(key)
+					if target is Node and scene_node.is_ancestor_of(target):
+						continue
+
+				scene_node.set(key, value)
 
 			# Finally add it to the scene, so values are available in _ready
 			_viewport.add_child(scene_node)
