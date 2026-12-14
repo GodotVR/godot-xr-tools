@@ -1,4 +1,5 @@
 # 4.6.0
+- Fix uphill acceleration after releasing movement and improve camera tracking on ramps
 - Fix dependency on staging system
 - Fix return value issues when XR Tools is used in Godot 4.7
 - Various style change and related cleanup changes to ensure more up to date GDScript syntax is used.
