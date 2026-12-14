@@ -164,7 +164,6 @@ func physics_movement(
 		offset = pickup_mid - grab_mid
 
 	# Move the player by the offset
-	var old_position := player_body.global_position
 	player_body.move_player(-offset / delta)
 	player_body.velocity = Vector3.ZERO
 

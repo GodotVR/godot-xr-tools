@@ -209,7 +209,6 @@ func _process(delta: float) -> void:
 	# Find the new pointer target
 	var new_target: Node3D
 	var new_at: Vector3
-	var suppress_area := _suppress_area
 	if (
 			enabled
 			and not _suppress_area.has_overlapping_bodies()
