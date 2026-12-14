@@ -327,17 +327,14 @@ func _physics_process(delta: float) -> void:
 	# If no controller has performed an exclusive-update then apply gravity and
 	# perform any ground-control
 	if not exclusive:
-		if (
-				on_ground
-				and ground_physics.stop_on_slope
-				and ground_angle < ground_physics.move_max_slope
-		):
-			# Apply gravity towards slope to prevent sliding
-			velocity += -ground_vector * gravity.length() * delta
-		else:
-			# Apply gravity
-			velocity += gravity * delta
+		# Let move_and_slide handle slope stopping. Gravity along the floor
+		# normal adds an uphill component to the horizontal control velocity.
+		var previous_stop := floor_stop_on_slope
+		if on_ground:
+			floor_stop_on_slope = ground_physics.stop_on_slope and _is_walkable_slope()
+		velocity += gravity * delta
 		_apply_velocity_and_control(delta)
+		floor_stop_on_slope = previous_stop
 
 	# Apply the player-body movement to the XR origin
 	var movement := global_transform.origin - position_before_movement
@@ -818,6 +815,13 @@ func _guaranteed_physics() -> XRToolsGroundPhysicsSettings:
 	return valid_physics
 
 
+func _is_walkable_slope() -> bool:
+	return ground_angle < XRToolsGroundPhysicsSettings.get_move_max_slope(
+			ground_physics,
+			default_physics,
+	)
+
+
 # Updates the player body to match the player position
 func _update_body_under_camera(delta: float) -> void:
 	# Initially calibrates player height
@@ -957,6 +961,10 @@ func _update_body_under_camera(delta: float) -> void:
 
 	# But do lateral movement with move and collide
 	var body_movement := target_transform.origin - global_position
+	# A horizontal step into a ramp collides before the body can follow
+	# the tracked camera. Follow the floor only when moving into it.
+	if on_ground and body_movement.dot(ground_vector) < 0.0 and _is_walkable_slope():
+		body_movement = body_movement.slide(ground_vector)
 
 	var collision := move_and_collide(body_movement)
 	var fade := false
