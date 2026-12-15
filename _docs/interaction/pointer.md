@@ -25,7 +25,10 @@ First we need to create the 2D interface we want to show. We do this by creating
 
 ![XR 2D UI]({{ site.url }}/assets/img/pointer/xr_2d_ui.png)
 
-Simply add the Viewport2Din3D node to your scene and configure its size. Now you can assign your 2D scene so it gets rendered to the viewport.
+In the FileSystem dock, drag `res://addons/godot-xr-tools/objects/viewport_2d_in_3d.tscn` into the scene tree under your 3D node.
+The packed scene includes the viewport, screen mesh and collision body that the pointer needs. Creating an `XRToolsViewport2DIn3D` node with **Add Child Node** alone leaves out those children.
+
+Select the scene instance. In the Inspector, set **Screen Size** for its physical size in 3D, assign your saved 2D scene to **Scene** under **Content**, and set **Viewport Size** in pixels to match your UI.
 
 ![XR Viewport2Din3D]({{ site.url }}/assets/img/pointer/xr_viewport2din3d.png)
 
