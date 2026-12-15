@@ -96,6 +96,9 @@ var _digit_collision_shapes: Dictionary[String, CollisionShape3D]
 # Weight held by this hand
 var _held_weight := 0.0
 
+# Body instance ID to the timer ID for its most recent release
+var _pending_releases: Dictionary[int, int]
+
 # Movement on last frame
 var _last_movement := Vector3()
 
@@ -247,6 +250,36 @@ func remove_target_override(target: Node3D) -> void:
 ## Updates the weight attributed to this hand (updated from pickable system).
 func set_held_weight(new_weight: float) -> void:
 	_held_weight = new_weight
+
+
+## Ignore collisions with a held body and cancel any earlier release for this hand.
+func add_grab_exception(body: PhysicsBody3D) -> void:
+	_pending_releases.erase(body.get_instance_id())
+	add_collision_exception_with(body)
+	body.add_collision_exception_with(self)
+
+
+## Give dropped bodies time to move away before restoring collisions.
+func release_grab_exceptions(body_ids: Array[int]) -> void:
+	var timer := get_tree().create_timer(0.5)
+	var timer_id := timer.get_instance_id()
+	for id in body_ids:
+		_pending_releases[id] = timer_id
+
+	timer.timeout.connect(_restore_grab_collisions.bind(body_ids, timer_id))
+
+
+func _restore_grab_collisions(body_ids: Array[int], timer_id: int) -> void:
+	for id in body_ids:
+		# A re-grab cancels this timeout. A second drop starts its own delay.
+		if _pending_releases.get(id) != timer_id:
+			continue
+
+		_pending_releases.erase(id)
+		var body := instance_from_id(id) as PhysicsBody3D
+		if is_instance_valid(body):
+			remove_collision_exception_with(body)
+			body.remove_collision_exception_with(self)
 
 
 # Inserts a target override into the overrides list by priority order.
