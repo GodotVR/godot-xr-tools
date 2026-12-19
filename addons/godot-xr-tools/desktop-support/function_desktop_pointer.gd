@@ -235,9 +235,10 @@ func _process(_delta: float) -> void:
 		# Move visible artifacts
 		_visible_move(new_at)
 
-	# Update last values
+	# Update last values, keeping the last hit point when nothing is hit
 	last_target = new_target
-	last_collided_at = new_at
+	if new_target:
+		last_collided_at = new_at
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -432,7 +433,6 @@ func _button_released() -> void:
 		# Report release
 		XRToolsPointerEvent.released(self, target, last_collided_at)
 		target = null
-		last_collided_at = Vector3(0, 0, 0)
 
 
 # Button pressed handler

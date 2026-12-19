@@ -271,9 +271,10 @@ func _process(delta: float) -> void:
 		# Move visible artifacts
 		_visible_move(new_at)
 
-	# Update last values
+	# Update last values, keeping the last hit point when nothing is hit
 	last_target = new_target
-	last_collided_at = new_at
+	if new_target:
+		last_collided_at = new_at
 
 
 ## Add support for [method is_xr_class] on XRTools classes
@@ -419,7 +420,6 @@ func _button_released() -> void:
 		# Report release
 		XRToolsPointerEvent.released(self, target, last_collided_at)
 		target = null
-		last_collided_at = Vector3(0, 0, 0)
 
 
 # Determines time spent looking at target
