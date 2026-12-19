@@ -67,6 +67,63 @@ note if you edit your 2D scene while your 3D scene is still open you may not see
 | ---------------------- | --------------------------------------------------------------- |
 | pointer_event(event)   | Signal emitted when pointer interacts with this node            |
 
+### XRToolsPointerEvent
+
+Pointer interactions are reported as `XRToolsPointerEvent` objects. They are sent by `XRToolsFunctionPointer`, `XRToolsFunctionGazePointer`, `XRToolsDesktopFunctionPointer` and `XRToolsPoke`.
+
+Each event is delivered in two places:
+
+* **The target:** if the node being pointed at has a `pointer_event` signal, the signal is emitted with the event. Otherwise, if it has a `pointer_event(event)` method, that method is called. `XRToolsInteractableBody` and `XRToolsInteractableArea` provide the signal (areas are only hit when the pointer's **Collide With Areas** is enabled). `Viewport2Din3D` passes on the events of its internal `StaticBody3D` through its own `pointer_event` signal, so `event.target` is that body, not the `Viewport2Din3D` node.
+* **The pointer:** the pointer emits `pointing_event(event)` for every event it sends.
+
+| Property               | Description                                                     |
+| ---------------------- | --------------------------------------------------------------- |
+| event_type             | What happened, one of the event types below  |
+| pointer                | The pointer node that sent the event  |
+| target                 | The node being pointed at  |
+| position               | The point being pointed at, in global coordinates. For poke this is the center of the poke sphere  |
+| last_position          | The previous point, in global coordinates. Same as `position` for all events except `MOVED`  |
+
+| Event type             | Description                                                     |
+| ---------------------- | --------------------------------------------------------------- |
+| ENTERED                | The pointer started pointing at the target  |
+| EXITED                 | The pointer stopped pointing at the target  |
+| PRESSED                | The pointer pressed on the target: **Active Button Action** for the laser pointer, touching the target for poke, and looking at the target for **Hold Time** for the gaze pointer when **Click On Hold** is enabled. The gaze and desktop pointers send `RELEASED` straight after `PRESSED`; the desktop pointer sends both when its action is released  |
+| RELEASED               | The press ended. Always sent to the target that received `PRESSED`  |
+| MOVED                  | The point being pointed at changed  |
+
+The laser, gaze and desktop pointers send `MOVED` right after `ENTERED`, and after that when the point changes. While the laser pointer's button is held, it stays locked to the pressed target: it keeps sending `MOVED` to that target even when the laser is over another object, and only sends `EXITED` if the laser points at nothing. In that case `EXITED` arrives before `RELEASED`, and the `position` of `RELEASED` is not meaningful. Right after a `RELEASED`, the pointer may send a `MOVED` whose `last_position` is not meaningful.
+
+Poke sends `ENTERED` and `PRESSED` together when it touches a target, `MOVED` while touching, and `RELEASED` and `EXITED` together when contact ends.
+
+`event.pointer` tells you which pointer the event came from. When the pointer is a child of an `XRController3D`, `XRHelpers.get_xr_controller(event.pointer)` returns that controller (for the gaze and desktop pointers it returns `null`). For example, this script tracks which controllers are pointing at a menu, when connected to the `pointer_event` signal of the menu's `Viewport2Din3D`. Because of the lock described above, a press that starts on the menu keeps counting as on the menu while dragging.
+
+```gdscript
+extends Node
+
+# Pointers currently pointing at the menu
+var _pointers_on_menu := {}
+
+
+func _on_menu_pointer_event(event: XRToolsPointerEvent) -> void:
+	match event.event_type:
+		XRToolsPointerEvent.Type.ENTERED:
+			_pointers_on_menu[event.pointer] = true
+		XRToolsPointerEvent.Type.EXITED:
+			_pointers_on_menu.erase(event.pointer)
+
+
+# Returns true while the pointer on the given controller points at the menu
+func is_controller_on_menu(controller: XRController3D) -> bool:
+	for pointer in _pointers_on_menu.keys():
+		if not is_instance_valid(pointer):
+			# The pointer was freed while pointing at the menu
+			_pointers_on_menu.erase(pointer)
+		elif XRHelpers.get_xr_controller(pointer) == controller:
+			return true
+	return false
+```
+
 ### Viewport2Din3D
 
 | Property               | Description                                                     |
