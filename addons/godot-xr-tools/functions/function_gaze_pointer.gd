@@ -49,8 +49,9 @@ const SUPPRESS_MASK := 0b0000_0000_0100_0000_0000_0000_0000_0000
 @export_custom(PROPERTY_HINT_NONE, "suffix:m") var distance := 10.0:
 		set = set_distance
 
-## Action in our action map that triggers the pointer action
-@export var active_button_action := "trigger_click"
+## Action in our action map that triggers the pointer action. Leave empty
+## to only click by looking (see Click On Hold)
+@export var active_button_action := ""
 
 @export_group("Laser")
 
@@ -133,6 +134,10 @@ var time_held := 0.0
 # The current camera
 var _camera_parent: XRCamera3D
 
+# Left and right controllers providing button presses
+var _controller_left: XRController3D
+var _controller_right: XRController3D
+
 # World scale
 var _world_scale := 1.0
 
@@ -142,6 +147,33 @@ var _world_scale := 1.0
 @onready var _suppress_collider: CollisionShape3D = $SuppressArea/CollisionShape3D
 @onready var _target: MeshInstance3D = $Target
 @onready var _visualise: MeshInstance3D = $Visualise
+
+
+# Called when the node enters the scene tree
+func _enter_tree() -> void:
+	# Do not connect if in the editor
+	if Engine.is_editor_hint():
+		return
+
+	# Get button press feedback from the left and right controllers
+	_controller_left = XRHelpers.get_left_controller(self)
+	_controller_right = XRHelpers.get_right_controller(self)
+	for controller: XRController3D in [_controller_left, _controller_right]:
+		if controller:
+			controller.button_pressed.connect(_on_button_pressed)
+			controller.button_released.connect(_on_button_released)
+
+
+# Called when the node exits the scene tree
+func _exit_tree() -> void:
+	# Stop button press feedback from the controllers
+	for controller: XRController3D in [_controller_left, _controller_right]:
+		if is_instance_valid(controller) and controller.button_pressed.is_connected(_on_button_pressed):
+			controller.button_pressed.disconnect(_on_button_pressed)
+			controller.button_released.disconnect(_on_button_released)
+
+	_controller_left = null
+	_controller_right = null
 
 
 # Called when the node enters the scene tree for the first time.
@@ -408,9 +440,21 @@ func _button_pressed() -> void:
 		if click_on_hold:
 			_set_time_held(0.0)
 			gaze_pressed = true
-			XRToolsPointerEvent.released(self, last_target, last_collided_at)
+			XRToolsPointerEvent.released(self, target, last_collided_at)
 			target = null
 			_set_time_held(0.0)
+
+
+# When a button of an XR Controller is pressed
+func _on_button_pressed(p_button: String) -> void:
+	if p_button == active_button_action and enabled and not target:
+		_button_pressed()
+
+
+# When a button of an XR Controller is released
+func _on_button_released(p_button: String) -> void:
+	if p_button == active_button_action and target:
+		_button_released()
 
 
 # Sends Pointer Event for button release
