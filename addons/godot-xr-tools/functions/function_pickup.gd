@@ -252,6 +252,11 @@ func is_xr_class(xr_name: String) -> bool:
 
 ## Drop the currently held object
 func drop_object() -> void:
+	_drop_object(true)
+
+
+# Release the held object, applying throw velocity only for a normal drop.
+func _drop_object(use_throw_velocity: bool) -> void:
 	if not is_instance_valid(picked_up_object):
 		return
 
@@ -261,8 +266,8 @@ func drop_object() -> void:
 	# let go of this object
 	picked_up_object.let_go(
 			self,
-			_velocity_averager.linear_velocity() * impulse_factor,
-			_velocity_averager.angular_velocity(),
+			_velocity_averager.linear_velocity() * impulse_factor if use_throw_velocity else Vector3.ZERO,
+			_velocity_averager.angular_velocity() if use_throw_velocity else Vector3.ZERO,
 	)
 	picked_up_object = null
 

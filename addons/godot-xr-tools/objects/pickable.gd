@@ -357,7 +357,12 @@ func pick_up(by: Node3D) -> void:
 
 		# Swapping hands, let go with the primary grab
 		print_verbose("%s> letting go to swap hands" % name)
-		let_go(_grab_driver.primary.by, Vector3.ZERO, Vector3.ZERO)
+		var outgoing_pickup := _grab_driver.primary.pickup
+		if outgoing_pickup.picked_up_object == self:
+			outgoing_pickup._drop_object(false)
+		else:
+			# Direct pick_up() calls can bypass the pickup's held-object tracking.
+			let_go(outgoing_pickup, Vector3.ZERO, Vector3.ZERO)
 
 	# Remember the mode before pickup
 	match release_mode:
